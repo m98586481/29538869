@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جمعية ساحل تهامة</title><style>
+body{font-family:sans-serif;background:#eef6f8;margin:0;padding:10px}
+h2,h3{color:#075e75;text-align:center}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 5px #0002}
+input,select,button,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font-size:16px}
+button{background:#0787a8;color:#fff;border:0;font-weight:bold}.red{background:#c0392b}.green{background:#1e8449}.gray{background:#666}.orange{background:#e67e22}
+.row{display:flex;gap:6px}.row>*{flex:1}.hidden{display:none}.item{border-bottom:1px solid #ddd;padding:8px 0}small{color:#555}
+.ad{background:#fff3cd}.ad img{width:100%;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #ccc;padding:5px;text-align:center}th{background:#075e75;color:#fff}
+img.thumb{width:70px;border-radius:6px}.pend{color:#e67e22;font-weight:bold}.ok{color:#1e8449;font-weight:bold}.rej{color:#c0392b;font-weight:bold}
+details{border:1px solid #ccc;border-radius:8px;padding:8px;margin:6px 0}summary{font-weight:bold;cursor:pointer}
+.receipt{border:2px dashed #075e75;border-radius:12px;padding:14px;text-align:center}
+</style></head><body>
+<h2>🐟 جمعية ساحل تهامة</h2><p style="text-align:center">تسويق أسماك تهامة</p>
+<div class="card ad" id="ads"></div>
+<div id="auth" class="card"><h3>تسجيل الدخول</h3>
+<input id="lphone" placeholder="رقم الجوال"><input id="lpin" type="password" placeholder="الرمز السري">
+<button onclick="login()">دخول</button></div>
+<div id="app" class="hidden">
+<div class="card"><b id="who"></b><br><small id="clock"></small>
+<button class="gray" onclick="logout()">تسجيل خروج</button></div>
+
+<div id="userBox" class="hidden">
+<div class="card"><h3>بياناتي وأسعار اليوم</h3><div id="myInfo"></div><div id="myPrices"></div></div>
+<div class="card"><h3>طلب اليوم</h3><div id="items"></div>
+<button class="orange" onclick="addItem()">+ صنف آخر</button>
+<button onclick="sendOrder()">إرسال الطلب</button>
+<h3>حسابي وطلباتي</h3><div id="my"></div></div>
+<div class="card"><h3>الصندوق الدوري التعاوني</h3><div id="myFund"></div></div>
+<div class="card"><h3>تسديد حوالة</h3>
+<input id="payAmt" type="number" placeholder="المبلغ">
+<select id="payMethod"><option>حوالة</option><option>إيداع بنكي</option></select>
+<input id="payPlace" placeholder="أين سددت؟"><input id="payReceiver" placeholder="من استلمها؟">
+<label>تاريخ السند<input id="payDate" type="date"></label>
+<label>صورة السند<input id="payImg" type="file" accept="image/*"></label>
+<button class="green" onclick="sendPayment()">إرسال للقبول</button>
+<p><small>النقدي سلّمه للمسؤول أو المدير وهو يقطع لك السند</small></p>
+<h3>سنداتي</h3><div id="myPays"></div></div></div>
+
+<div id="staffBox" class="hidden">
+<div class="card"><h3>إنشاء حساب</h3>
+<select id="nrole" onchange="toggleKaf()"><option value="user">مشترك</option><option value="manager">مسؤول منطقة</option></select>
+<input id="nname" placeholder="الاسم"><input id="nphone" placeholder="رقم الجوال">
+<input id="npin" type="password" placeholder="رمز سري 4 أرقام">
+<input id="nid" placeholder="رقم الهوية"><label>صورة الهوية<input id="nidImg" type="file" accept="image/*"></label>
+<input id="ndist" placeholder="المديرية"><input id="nvil" placeholder="القرية">
+<div id="kafBox"><input id="nkaf" placeholder="اسم الكفيل">
+<label>صورة هوية الكفيل<input id="nkafImg" type="file" accept="image/*"></label></div>
+<button class="green" onclick="createAccount()">إنشاء الحساب</button></div>
+
+<div class="card"><h3>قطع سند قبض نقدي</h3><select id="cashUser"></select>
+<input id="cashAmt" type="number" placeholder="المبلغ"><input id="cashPlace" placeholder="مكان الاستلام">
+<button class="green" onclick="issueReceipt()">إصدار السند</button>
+<p><small id="cashNote"></small></p><div id="lastReceipt"></div></div>
+
+<div class="card" id="adminPrices"><h3>أسعار المزاد (للكيلو)</h3><div id="prices"></div>
+<button onclick="savePrices()">حفظ الأسعار</button>
+<h3>النقل والتخزين لكل مديرية (للكيلو)</h3>
+<input id="feeDist" placeholder="اسم المديرية">
+<div class="row"><input id="feeTrans" type="number" placeholder="النقل"><input id="feeStore" type="number" placeholder="التخزين"></div>
+<button onclick="saveFee()">حفظ رسوم المديرية</button><div id="fees"></div></div>
+
+<div class="card" id="adminFund"><h3>الصندوق الدوري التعاوني</h3>
+<div class="row"><input id="fundAmt" type="number" placeholder="اشتراك الدورة"><input id="fundCycle" type="number" placeholder="رقم الدورة الحالية"></div>
+<button onclick="saveFund()">حفظ إعداد الصندوق</button>
+<select id="fundUser"></select><input id="fundTurn" type="number" placeholder="ترتيب دوره">
+<button class="green" onclick="addFundMember()">إضافة للصندوق</button><div id="fundList"></div></div>
+
+<div class="card"><h3>الجرد والتقارير</h3>
+<div class="row"><input id="repMonth" type="month"><input id="repYear" type="number" placeholder="السنة"></div>
+<select id="repType"><option value="all">جرد شامل</option><option value="dist">حسب المديرية</option>
+<option value="user">حسب المشترك</option><option value="manager">حسب المسؤول</option></select>
+<button onclick="report()">عرض الجرد</button><div id="repOut"></div></div>
+
+<div class="card"><h3>سندات بانتظار القبول / موافقة المدير</h3><div id="pendPays"></div></div>
+<div class="card"><h3>جدول السندات</h3><div id="payTable"></div></div>
+<div class="card"><h3>الطلبات والفرز</h3><div id="summary"></div><hr><div id="orders"></div></div>
+<div class="card"><h3>الحسابات</h3><div id="users"></div></div>
+<div class="card"><h3>الأرشيف المنظم</h3><div id="archive"></div></div>
+
+<div class="card" id="adminOnly"><h3>إعلان جديد (صورة وكتابة)</h3>
+<textarea id="newAd" placeholder="نص الإعلان"></textarea>
+<label>صورة الإعلان<input id="adImg" type="file" accept="image/*"></label>
+<button onclick="addAd()">نشر الإعلان</button>
+<h3>سجل الحركة</h3><div id="audit"></div>
+<h3>النسخة الاحتياطية</h3>
+<button class="green" onclick="backup()">تحميل ملف حفظ للهاتف</button>
+<label>استرجاع<input type="file" accept=".json" onchange="restore(event)"></label>
+<button class="orange" onclick="exportCSV()">تحميل Excel</button></div>
+</div>
+
+<div class="card"><h3>إعدادات حسابي</h3>
+<input id="newName" placeholder="اسم جديد"><input id="newPhone" placeholder="رقم جوال جديد">
+<input id="oldPin" type="password" placeholder="الرمز الحالي"><input id="newPin" type="password" placeholder="رمز جديد">
+<button onclick="changeAccount()">حفظ التغيير</button></div>
+</div><script>
+const FISH=["الديراك","قد (توداف)","ولد الولد","صهب ريشة صفرة","صهب عادي","جحش","شعور","زينوب (تونة)","الجمبري","صنف آخر"];
+let db=JSON.parse(localStorage.getItem("tehama6")||localStorage.getItem("tehama5")||"null")||{
+admin:{name:"المدير",phone:"777000000",pin:"1234",role:"admin",dist:""},users:[],orders:[],payments:[],prices:{},audit:[],receiptNo:1000,ads:[]};
+db.fees=db.fees||{};db.fund=db.fund||{amount:0,cycle:1,members:[]};db.audit=db.audit||[];db.receiptNo=db.receiptNo||1000;
+db.ads=(db.ads||[]).map(a=>typeof a=="string"?{text:a,img:""}:a);
+if(!db.ads.length)db.ads=[{text:"لا تصطاد الجمبري في موسم التكاثر",img:""},{text:"برّد الجمبري بالثلج مباشرة بعد الصيد",img:""}];
+let me=null;const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem("tehama6",JSON.stringify(db))}catch(e){alert("الذاكرة ممتلئة، حمّل نسخة وأرشف")}};
+const now=()=>new Date().toLocaleString("ar-YE",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"});
+const today=()=>new Date().toISOString().slice(0,10);
+const log=a=>db.audit.unshift({who:me?me.name:"",what:a,at:now()});
+setInterval(()=>{if($("clock"))$("clock").textContent=now()},1000);
+function toggleKaf(){$("kafBox").classList.toggle("hidden",$("nrole").value=="manager")}
+function imgData(i){return new Promise(r=>{let f=i.files[0];if(!f)return r("");
+let rd=new FileReader();rd.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas"),s=Math.min(1,700/im.width);
+c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};im.src=rd.result};rd.readAsDataURL(f)})}
+function showAds(){$("ads").innerHTML="<b>📢 إعلانات إرشادية</b>"+db.ads.map(a=>
+`<div class="item">${a.img?`<img src="${a.img}">`:""}<br>${a.text}</div>`).join("")}
+const all=()=>[db.admin,...db.users],isStaff=()=>me.role!="user";
+const inScope=d=>me.role=="admin"||d==me.dist;
+function login(){let u=all().find(u=>u.phone==$("lphone").value.trim()&&u.pin==$("lpin").value&&!u.arch);
+if(!u)return alert("غلط الرقم أو الرمز");me=u;log("دخول");save();
+$("auth").classList.add("hidden");$("app").classList.remove("hidden");render()}
+function logout(){log("خروج");save();location.reload()}
+async function createAccount(){let p=$("nphone").value.trim(),dist=$("ndist").value.trim(),role=$("nrole").value;
+if(me.role=="manager"){dist=me.dist;role="user"}
+if(all().some(u=>u.phone==p))return alert("الرقم مسجل");
+if(!$("nname").value||$("npin").value.length<4||!dist)return alert("أكمل الاسم والرمز والمديرية");
+if(role=="user"&&!$("nkaf").value)return alert("المشترك يحتاج كفيل");
+db.users.push({name:$("nname").value,phone:p,pin:$("npin").value,role:role,id:$("nid").value,
+idImg:await imgData($("nidImg")),dist:dist,vil:$("nvil").value,kaf:role=="manager"?"":$("nkaf").value,
+kafImg:role=="manager"?"":await imgData($("nkafImg")),arch:false,created:now(),createdBy:me.name});
+log("أنشأ حساب "+$("nname").value);save();alert("تم ✅");render()}
+function issueReceipt(){let u=db.users.find(x=>x.phone==$("cashUser").value),a=+$("cashAmt").value;
+if(!u||!a)return alert("اختر المشترك والمبلغ");if(!inScope(u.dist))return alert("خارج منطقتك");
+let no=++db.receiptNo,approved=me.role=="admin";
+let p={id:Date.now(),no:no,phone:u.phone,name:u.name,dist:u.dist,amount:a,method:"نقداً",
+place:$("cashPlace").value||me.dist,receiver:me.name,date:today(),img:"",
+status:approved?"approved":"pending_admin",sentAt:now(),issuedBy:me.name,
+approvedBy:approved?me.name+" (المدير)":"",approvedAt:approved?now():""};
+db.payments.push(p);log("قطع سند قبض "+no+" لـ "+u.name+" "+a+(approved?"":" بانتظار موافقة المدير"));save();
+let txt="🧾 سند قبض - جمعية ساحل تهامة\nرقم: "+no+"\nمن: "+u.name+"\nالمبلغ: "+a+" ريال نقداً\nالمستلم: "+me.name+"\n"+(approved?"معتمد":"بانتظار موافقة المدير")+"\n"+now();
+$("lastReceipt").innerHTML=`<div class="receipt"><h3>🧾 سند قبض ${no}</h3>من: ${u.name}<br>
+المبلغ: <b>${a} ريال</b><br>المستلم: ${me.name}<br>${approved?'<span class="ok">معتمد</span>':'<span class="pend">بانتظار موافقة المدير، ولا يوقف طلبك</span>'}</div>
+<div class="row"><a href="https://wa.me/${u.phone}?text=${encodeURIComponent(txt)}" target="_blank"><button class="green">إرساله واتساب</button></a>
+<button class="gray" onclick="window.print()">طباعة</button></div>`;render()}
+function addItem(){let d=document.createElement("div");d.className="row itemRow";
+d.innerHTML=`<select class="f">${FISH.map(f=>`<option>${f}</option>`).join("")}</select>
+<input class="other" placeholder="صنف آخر"><input class="q" type="number" placeholder="كيلو">
+<button class="red" onclick="this.parentNode.remove()">×</button>`;$("items").appendChild(d)}
+function sendOrder(){let items=[],kg=0;
+document.querySelectorAll(".itemRow").forEach(r=>{let f=r.querySelector(".f").value;
+if(f=="صنف آخر")f=r.querySelector(".other").value||f;let q=+r.querySelector(".q").value;
+if(q>0){items.push({fish:f,qty:q,price:db.prices[f]||0});kg+=q}});
+if(!items.length)return alert("ادخل كمية");
+let fee=db.fees[me.dist]||{trans:0,store:0},goods=items.reduce((s,i)=>s+i.qty*i.price,0);
+let trans=kg*(fee.trans||0),store=kg*(fee.store||0);
+db.orders.push({id:Date.now(),phone:me.phone,name:me.name,dist:me.dist,items:items,kg:kg,
+goods:goods,trans:trans,store:store,total:goods+trans+store,date:today(),time:now(),arch:false});
+log("طلب بمبلغ "+(goods+trans+store));save();alert("وصل طلبك ✅");render()}
+async function sendPayment(){let a=+$("payAmt").value;if(!a)return alert("ادخل المبلغ");
+db.payments.push({id:Date.now(),no:"",phone:me.phone,name:me.name,dist:me.dist,amount:a,
+method:$("payMethod").value,place:$("payPlace").value,receiver:$("payReceiver").value,
+date:$("payDate").value||today(),img:await imgData($("payImg")),status:"pending",sentAt:now(),issuedBy:me.name,approvedBy:"",approvedAt:""});
+log("أرسل سند "+a);save();alert("أرسل بانتظار القبول");render()}
+function decidePay(id,st){let p=db.payments.find(x=>x.id==id);
+if(p.status=="pending_admin"&&me.role!="admin")return alert("موافقة المدير فقط");
+if(!inScope(p.dist))return alert("خارج منطقتك");
+p.status=st;p.approvedBy=me.name;p.approvedAt=now();log((st=="approved"?"وافق على":"رفض")+" سند "+p.name);save();render()}
+const balance=ph=>db.orders.filter(x=>x.phone==ph&&!x.arch).reduce((s,x)=>s+x.total,0)
+-db.payments.filter(x=>x.phone==ph&&x.status=="approved").reduce((s,x)=>s+x.amount,0);
+const stTxt=s=>s=="approved"?'<span class="ok">معتمد</span>':s=="rejected"?'<span class="rej">مرفوض</span>':
+s=="pending_admin"?'<span class="pend">بانتظار موافقة المدير</span>':'<span class="pend">قيد القبول</span>';
+function payTableHTML(l){return l.length?`<table><tr><th>رقم</th><th>المشترك</th><th>المبلغ</th><th>النوع</th><th>التاريخ</th><th>قطعه</th><th>وافق</th><th>الحالة</th><th>صورة</th></tr>`+
+l.slice().reverse().map(p=>`<tr><td>${p.no||"-"}</td><td>${p.name}<br><small>${p.dist}</small></td><td>${p.amount}</td>
+<td>${p.method}</td><td>${p.date}</td><td>${p.issuedBy||p.receiver||"-"}</td><td>${p.approvedBy||"-"}</td>
+<td>${stTxt(p.status)}</td><td>${p.img?`<img class="thumb" src="${p.img}" onclick="window.open(this.src)">`:"-"}</td></tr>`).join("")+"</table>":"لا سندات"}
+function orderHTML(o,staff){return `<div class="item"><b>${o.name}</b> - ${o.dist}<br><small>${o.time}</small><br>
+${o.items.map(i=>i.fish+": "+i.qty+" كيلو × "+i.price+" = "+i.qty*i.price).join("<br>")}
+<br>النقل: ${o.trans||0} | التخزين: ${o.store||0}<br><b>المجموع: ${o.total} ريال</b>
+${staff?`<div class="row"><button class="orange" onclick="archOrder(${o.id},${!o.arch})">${o.arch?"استرجاع":"أرشفة"}</button>
+<button class="gray" onclick="editOrder(${o.id})">تعديل</button>
+${me.role=="admin"?`<button class="red" onclick="delOrder(${o.id})">حذف نهائي</button>`:""}</div>`:""}</div>`}
+function editOrder(id){let o=db.orders.find(x=>x.id==id);if(!inScope(o.dist))return;
+o.items.forEach(i=>{let q=prompt(i.fish+" الكمية",i.qty);if(q!==null)i.qty=+q||0;
+let p=prompt(i.fish+" السعر",i.price);if(p!==null)i.price=+p||0});
+o.kg=o.items.reduce((s,i)=>s+i.qty,0);o.goods=o.items.reduce((s,i)=>s+i.qty*i.price,0);
+let t=prompt("النقل",o.trans||0);if(t!==null)o.trans=+t||0;
+let s=prompt("التخزين",o.store||0);if(s!==null)o.store=+s||0;
+o.total=o.goods+o.trans+o.store;o.edited=now()+" بواسطة "+me.name;log("عدّل طلب "+o.name);save();render()}
+function archOrder(id,v){let o=db.orders.find(x=>x.id==id);if(inScope(o.dist)){o.arch=v;log((v?"أرشف":"استرجع")+" طلب "+o.name);save();render()}}
+function delOrder(id){if(me.role=="admin"&&confirm("حذف نهائي؟")){db.orders=db.orders.filter(x=>x.id!=id);log("حذف طلب");save();render()}}
+function archUser(p,v){let u=db.users.find(x=>x.phone==p);if(inScope(u.dist)){u.arch=v;log((v?"أرشف":"استرجع")+" حساب "+u.name);save();render()}}
+function delUser(p){if(me.role!="admin")return alert("للمدير فقط");
+if(confirm("حذف نهائي؟")){db.users=db.users.filter(x=>x.phone!=p);log("حذف حساب");save();render()}}
+function resetPin(p){let u=db.users.find(x=>x.phone==p);if(!inScope(u.dist))return;
+let n=prompt("رمز جديد");if(n&&n.length>=4){u.pin=n;log("غيّر رمز "+u.name);save();alert("تم")}}
+function priceOptions(v){let o='<option value="0">اختر السعر</option>';
+for(let i=100;i<=10000;i+=100)o+=`<option value="${i}" ${i==v?"selected":""}>${i}</option>`;return o}
+function savePrices(){FISH.forEach((f,i)=>{let m=+$("pm"+i).value;db.prices[f]=m>0?m:+$("ps"+i).value});
+log("حدّث أسعار المزاد");save();render();alert("حفظت الأسعار")}
+function saveFee(){let d=$("feeDist").value.trim();if(!d)return alert("اكتب المديرية");
+db.fees[d]={trans:+$("feeTrans").value||0,store:+$("feeStore").value||0};
+log("رسوم نقل وتخزين "+d);save();render();alert("حفظت")}
+function saveFund(){db.fund.amount=+$("fundAmt").value||0;db.fund.cycle=+$("fundCycle").value||1;
+log("إعداد الصندوق");save();render()}
+function addFundMember(){let u=db.users.find(x=>x.phone==$("fundUser").value);if(!u)return;
+if(db.fund.members.some(m=>m.phone==u.phone))return alert("موجود في الصندوق");
+db.fund.members.push({phone:u.phone,name:u.name,dist:u.dist,turn:+$("fundTurn").value||db.fund.members.length+1,paid:[],received:false,receivedAt:""});
+db.fund.members.sort((a,b)=>a.turn-b.turn);log("أضاف "+u.name+" للصندوق");save();render()}
+function fundPay(ph){let m=db.fund.members.find(x=>x.phone==ph);
+if(m.paid.includes(db.fund.cycle))m.paid=m.paid.filter(c=>c!=db.fund.cycle);else m.paid.push(db.fund.cycle);
+log("اشتراك صندوق "+m.name);save();render()}
+function fundReceive(ph){let m=db.fund.members.find(x=>x.phone==ph);
+m.received=!m.received;m.receivedAt=m.received?now():"";log("استلام صندوق "+m.name);save();render()}
+function fundHTML(admin){let f=db.fund,next=f.members.find(m=>!m.received);
+let head=`اشتراك الدورة: <b>${f.amount} ريال</b> | الدورة: ${f.cycle} | الأعضاء: ${f.members.length}
+<br>قيمة الصندوق: <b>${f.amount*f.members.length} ريال</b> | الدور القادم: <b>${next?next.name:"اكتملت الأدوار"}</b>`;
+if(!admin){let m=f.members.find(x=>x.phone==me.phone);
+return head+(m?`<br>دورك: <b>${m.turn}</b> | دفعت دورات: ${m.paid.join(", ")||"لا شيء"}
+<br>${m.received?"استلمت الصندوق "+m.receivedAt:"لم تستلم بعد"}`:"<br>أنت غير مشترك في الصندوق بعد")}
+return head+f.members.map(m=>`<div class="item"><b>${m.turn}. ${m.name}</b> - ${m.dist}<br>
+<small>دفع: ${m.paid.join(", ")||"-"} | ${m.received?"استلم "+m.receivedAt:"لم يستلم"}</small>
+<div class="row"><button class="${m.paid.includes(f.cycle)?"gray":"green"}" onclick="fundPay('${m.phone}')">
+${m.paid.includes(f.cycle)?"دفع دورة "+f.cycle+" ✓":"تسجيل دفع دورة "+f.cycle}</button>
+<button class="orange" onclick="fundReceive('${m.phone}')">${m.received?"إلغاء الاستلام":"تسجيل الاستلام"}</button></div></div>`).join("")}
+function report(){let m=$("repMonth").value,y=$("repYear").value,type=$("repType").value;
+let inPer=d=>(m?d.startsWith(m):y?d.startsWith(y):true);
+let ords=db.orders.filter(o=>inScope(o.dist)&&inPer(o.date)),pays=db.payments.filter(p=>inScope(p.dist)&&inPer(p.date));
+let groups={};
+let key=o=>type=="dist"?o.dist:type=="user"?o.name:type=="manager"?(db.users.find(u=>u.role=="manager"&&u.dist==o.dist)||{}).name||"بدون مسؤول":"الكل";
+ords.forEach(o=>{let k=key(o);groups[k]=groups[k]||{orders:0,kg:0,total:0,paid:0};groups[k].orders++;groups[k].kg+=o.kg||0;groups[k].total+=o.total});
+pays.filter(p=>p.status=="approved").forEach(p=>{let k=key(p);groups[k]=groups[k]||{orders:0,kg:0,total:0,paid:0};groups[k].paid+=p.amount});
+$("repOut").innerHTML=`<b>${m?"جرد شهر "+m:y?"جرد سنة "+y:"جرد شامل"}</b>
+<table><tr><th>البيان</th><th>طلبات</th><th>كيلو</th><th>المبلغ</th><th>المسدد</th><th>المتبقي</th></tr>`+
+Object.entries(groups).map(([k,g])=>`<tr><td>${k}</td><td>${g.orders}</td><td>${g.kg}</td><td>${g.total}</td><td>${g.paid}</td><td>${g.total-g.paid}</td></tr>`).join("")+"</table>"}
+async function addAd(){db.ads.unshift({text:$("newAd").value,img:await imgData($("adImg"))});
+log("نشر إعلان");save();showAds();render()}
+function changeAccount(){if($("oldPin").value!=me.pin)return alert("الرمز الحالي غلط");
+if($("newName").value)me.name=$("newName").value;
+if($("newPhone").value){let np=$("newPhone").value.trim();
+if(all().some(u=>u!=me&&u.phone==np))return alert("الرقم مستخدم");
+db.orders.forEach(o=>{if(o.phone==me.phone)o.phone=np});db.payments.forEach(o=>{if(o.phone==me.phone)o.phone=np});me.phone=np}
+if($("newPin").value){if($("newPin").value.length<4)return alert("الرمز قصير");me.pin=$("newPin").value}
+log("غيّر حسابه");save();alert("تم ✅");render()}
+function download(n,t,ty){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()}
+function backup(){download("نسخة-تهامة-"+today()+".json",JSON.stringify(db,null,2),"application/json")}
+function restore(e){let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();alert("رجعت النسخة");render()}catch(x){alert("ملف غلط")}};r.readAsText(e.target.files[0])}
+function exportCSV(){let s="الاسم,المديرية,الصنف,الكمية,السعر,المجموع,التاريخ\n";
+db.orders.forEach(o=>o.items.forEach(i=>s+=o.name+","+o.dist+","+i.fish+","+i.qty+","+i.price+","+i.qty*i.price+',"'+o.time+'"\n'));
+download("طلبات-"+today()+".csv","\ufeff"+s,"text/csv")}
+function render(){showAds();
+$("who").textContent="مرحباً "+me.name+" ("+(me.role=="admin"?"المدير":me.role=="manager"?"مسؤول "+me.dist:"مشترك")+")";
+$("userBox").classList.toggle("hidden",me.role!="user");
+$("staffBox").classList.toggle("hidden",!isStaff());
+if(me.role=="user"){if(!$("items").children.length)addItem();if(!$("payDate").value)$("payDate").value=today();
+let fee=db.fees[me.dist]||{trans:0,store:0};
+$("myInfo").innerHTML=me.name+" - "+me.phone+"<br><small>"+me.dist+" | النقل "+fee.trans+" والتخزين "+fee.store+" للكيلو</small>";
+$("myPrices").innerHTML=FISH.map(f=>f+": "+(db.prices[f]||0)).join("<br>");
+$("myFund").innerHTML=fundHTML(false);
+$("my").innerHTML="<b>المتبقي عليك: "+balance(me.phone)+" ريال</b>"+
+db.orders.filter(o=>o.phone==me.phone&&!o.arch).slice().reverse().map(o=>orderHTML(o)).join("");
+$("myPays").innerHTML=payTableHTML(db.payments.filter(p=>p.phone==me.phone));return}
+["adminPrices","adminFund","adminOnly"].forEach(id=>$(id).classList.toggle("hidden",me.role!="admin"));
+if(me.role=="manager"){$("ndist").value=me.dist;$("ndist").readOnly=true;$("nrole").value="user";$("nrole").disabled=true}
+toggleKaf();
+$("cashNote").textContent=me.role=="admin"?"سندك معتمد مباشرة":"سندك يظهر للمشترك فوراً ويعتمد بعد موافقة المدير، ولا يوقف طلبه";
+let subs=db.users.filter(x=>x.role=="user"&&!x.arch&&inScope(x.dist));
+$("cashUser").innerHTML=subs.map(x=>`<option value="${x.phone}">${x.name} - ${x.dist} (المتبقي ${balance(x.phone)})</option>`).join("")||'<option value="">لا مشتركين</option>';
+$("fundUser").innerHTML=subs.map(x=>`<option value="${x.phone}">${x.name} - ${x.dist}</option>`).join("");
+$("prices").innerHTML=FISH.map((f,i)=>`<div class="row"><span>${f}</span>
+<select id="ps${i}">${priceOptions(db.prices[f])}</select>
+<input id="pm${i}" type="number" placeholder="أو اكتب سعراً"></div>`).join("");
+$("fees").innerHTML=Object.entries(db.fees).map(([d,f])=>d+": نقل "+f.trans+" + تخزين "+f.store).join("<br>");
+$("fundAmt").value=db.fund.amount;$("fundCycle").value=db.fund.cycle;$("fundList").innerHTML=fundHTML(true);
+let pays=db.payments.filter(p=>inScope(p.dist));
+$("pendPays").innerHTML=pays.filter(p=>p.status=="pending"||p.status=="pending_admin").map(p=>`<div class="item">
+<b>${p.name}</b> ${p.amount} ريال (${p.method}) ${stTxt(p.status)}<br>
+<small>${p.date} | قطعه: ${p.issuedBy||"-"} | ${p.place||""}</small><br>
+${p.img?`<img class="thumb" src="${p.img}" onclick="window.open(this.src)">`:""}
+${p.status=="pending_admin"&&me.role!="admin"?"<br><small>بانتظار موافقة المدير</small>":
+`<div class="row"><button class="green" onclick="decidePay(${p.id},'approved')">موافقة / قبول</button>
+<button class="red" onclick="decidePay(${p.id},'rejected')">رفض</button></div>`}</div>`).join("")||"لا شيء معلق";
+$("payTable").innerHTML=payTableHTML(pays);
+let act=db.orders.filter(o=>!o.arch&&inScope(o.dist)),byFish={},byDist={};
+act.forEach(o=>{byDist[o.dist]=(byDist[o.dist]||0)+o.total;o.items.forEach(i=>byFish[i.fish]=(byFish[i.fish]||0)+i.qty)});
+$("summary").innerHTML="<b>كل صنف:</b><br>"+Object.entries(byFish).map(([k,v])=>k+": "+v+" كيلو").join("<br>")+
+"<br><b>كل مديرية:</b><br>"+Object.entries(byDist).map(([k,v])=>k+": "+v).join("<br>")+
+"<br><b>الإجمالي: "+act.reduce((s,o)=>s+o.total,0)+" ريال</b>";
+$("orders").innerHTML=act.slice().reverse().map(o=>orderHTML(o,true)).join("")||"لا طلبات";
+$("users").innerHTML=db.users.filter(x=>!x.arch&&inScope(x.dist)).map(x=>`<div class="item">
+<b>${x.name}</b> (${x.role=="manager"?"مسؤول":"مشترك"}) ${x.phone}<br>
+<small>${x.dist} / ${x.vil} | هوية ${x.id}${x.role=="user"?" | كفيل "+x.kaf:""}</small><br>
+${x.idImg?`<img class="thumb" src="${x.idImg}" onclick="window.open(this.src)">`:""}
+${x.kafImg?`<img class="thumb" src="${x.kafImg}" onclick="window.open(this.src)">`:""}
+<br><b>المتبقي: ${balance(x.phone)}</b>
+<div class="row"><button class="gray" onclick="resetPin('${x.phone}')">تغيير رمزه</button>
+<button class="orange" onclick="archUser('${x.phone}',true)">أرشفة</button>
+${me.role=="admin"?`<button class="red" onclick="delUser('${x.phone}')">حذف</button>`:""}</div></div>`).join("")||"لا حسابات";
+$("archive").innerHTML=db.orders.filter(o=>o.arch&&inScope(o.dist)).slice().reverse().map(o=>
+`<details><summary>طلب ${o.name} - ${o.total} ريال - ${o.date}</summary>${orderHTML(o,true)}
+${o.edited?"<small>آخر تعديل: "+o.edited+"</small>":""}</details>`).join("")+
+db.users.filter(x=>x.arch&&inScope(x.dist)).map(x=>
+`<details><summary>حساب ${x.name} - ${x.dist}</summary>${x.phone} | هوية ${x.id} | كفيل ${x.kaf||"-"}
+<div class="row"><button onclick="archUser('${x.phone}',false)">استرجاع</button>
+${me.role=="admin"?`<button class="red" onclick="delUser('${x.phone}')">حذف نهائي</button>`:""}</div></details>`).join("")||"الأرشيف فارغ";
+if(me.role=="admin")$("audit").innerHTML=db.audit.slice(0,50).map(a=>
+`<div class="item">${a.who}: ${a.what}<br><small>${a.at}</small></div>`).join("")}
+showAds();save();
+</script></body></html>
